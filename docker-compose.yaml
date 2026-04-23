@@ -1,0 +1,33 @@
+services:
+    # DB 컨테이너
+    db:
+        image: postgres:18
+        ports:
+            - "5432:5432"
+        volumes:
+            - ./app/db:/var/lib/postgresql/18/docker
+        env_file:
+            - ./.env.dev
+        logging:
+            options:            
+                max-size: "10m"
+                max-file: "3"
+        restart: always
+    app:
+        build: 
+            context: .
+        ports:
+            - "0.0.0.0:8000:8000"  # 백엔드 포트
+            - "0.0.0.0:5173:5173"  # 프론트엔드 포트
+        volumes:
+            - ./app:/app
+            - /app/frontend/node_modules
+        env_file:
+            - ./.env.dev
+        command: >
+            bash -c "bash /app/start.sh"
+        logging:
+            options:            
+                max-size: "10m"
+                max-file: "3"
+        restart: always
